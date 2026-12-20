@@ -8,7 +8,7 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Dependency groups.** Core deps (`sqlglot`, `PyYAML`, `matplotlib`) cover the library, CLI and benchmark plots. Streamlit (`[app]`), psycopg (`[pg]`) and test/lint tools (`[dev]`) are optional extras so a plain install stays small.
 - **Exact pins (`==`).** The spec asks for pinned versions; exact pins make benchmark figures and CI reproducible. Versions are the latest available when the project was started.
 - **CI matrix: Python 3.11 and 3.13**, the oldest supported and the newest tested locally. CI runs `ruff check`, `ruff format --check` and `pytest`.
-- **License holder "joinviz authors".** Neutral placeholder; replace with your name if preferred.
+- **License holder.** The author's full legal name (Italo de Moura Santos), the usual form for a copyright notice; the GitHub username is not needed.
 
 ## Milestone 2: core model
 
@@ -83,7 +83,7 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Left-deep DP now enumerates only connected sets** (via DPccp's csg enumeration, sorted by size). The first version looped over all 2^n subsets and tested each for connectivity, which made it look 30 times slower than DPccp on chains for reasons unrelated to the algorithm. The benchmark was rerun after this change; costs did not change, only times.
 - **README numbers are copied from committed outputs**: plan quality and times from `results/bench.csv`, PostgreSQL numbers from one `compare-pg --time --repeats 5` run, with the command next to each table. Times are labelled as measured on one laptop.
 - **Screenshots, not a GIF.** Two static screenshots of the app (light theme) show the graph, comparison and plans; a GIF would add a large binary for little extra information.
-- **Live demo not deployed.** Deploying needs the repository on GitHub and the owner's Streamlit account; the README says so instead of showing a dead link.
+- **Live demo** on Streamlit Community Cloud at <https://joinviz.streamlit.app/>, deployed from `main` with `app/streamlit_app.py` and `requirements.txt`.
 - **Citations** give authors, title and venue only where certain. The DPconv paper is cited by authors and venue only.
 
 ## Milestone 10: stretch goals

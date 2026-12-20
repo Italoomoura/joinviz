@@ -1,6 +1,8 @@
 # joinviz: join ordering visualizer and benchmark
 
-**Live demo:** _not deployed yet_ (deploy `app/streamlit_app.py` on Streamlit Community Cloud and put the link here).
+[![CI](https://github.com/Italoomoura/joinviz/actions/workflows/ci.yml/badge.svg)](https://github.com/Italoomoura/joinviz/actions/workflows/ci.yml)
+
+**Live demo:** <https://joinviz.streamlit.app/>
 
 joinviz takes a SQL query with several inner joins, turns it into a query graph, and finds join orders with six algorithms: exhaustive search, left-deep dynamic programming, DPsize, DPccp, the greedy GOO heuristic and an A* search. It draws the graph and every join tree, compares their cost under one explicit cost model, benchmarks the algorithms on synthetic query shapes, and compares the result with the order PostgreSQL chooses, optionally timing each order on a real database. Every number in this README comes from a command in this repository that you can rerun.
 
@@ -17,7 +19,7 @@ A query joining n tables can be evaluated in a number of orders that grows faste
 Requires Python 3.11 or newer.
 
 ```bash
-git clone <this repository> && cd joinviz
+git clone https://github.com/Italoomoura/joinviz.git && cd joinviz
 python -m venv .venv
 . .venv/bin/activate                 # Windows: .venv\Scripts\activate
 pip install -e ".[app,pg,dev]"       # or just "." for the library and CLI
@@ -147,4 +149,4 @@ CI runs lint, the test suite with an 85% coverage gate on the algorithms, and th
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Italo de Moura Santos.
