@@ -54,3 +54,12 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Default sizes are capped per topology** (chain and cycle 16, star 14, clique 12). Beyond that DPsize on stars and DPccp on cliques take minutes per graph in pure Python. Caps are fixed numbers rather than a time budget so the set of rows is identical on every machine.
 - **Timing:** median of 3 runs per algorithm and graph, then median over seeds in the plot. Only times vary between machines; `results/README.md` says where they were measured.
 - **Figures** use the categorical slots of a validated reference palette in a fixed order per algorithm, with a distinct marker per algorithm as a second channel, a legend below the panels, and a dashed reference line at the optimum. (The palette validator needs Node, which was not installed; the slots used are the documented, pre-validated ones.)
+
+## Milestone 7: Streamlit app
+
+- **No new dependencies.** The interactive query graph is drawn with Altair (a Streamlit dependency) on a circle layout, with a single hub placed in the middle; join trees use `st.graphviz_chart`, which renders DOT in the browser without a Graphviz install.
+- **Statistics are edited in two tables** (relations and join edges). Editing never changes the SQL; edits reset when the SQL or the example changes.
+- **Default example is the chain query**, because it shows a visible difference (left-deep about 2x the optimum); on the movies example every algorithm finds the same cost.
+- **PostgreSQL in the app is opt-in** through the `JOINVIZ_PG_DSN` environment variable, so the public demo never needs a database.
+- **Deployment:** `requirements.txt` installs the package with the `app` extra, as Streamlit Community Cloud expects. Deploying needs the repository on GitHub and the owner's Streamlit account, so the link in the README is a placeholder until that is done.
+- **App tests** use Streamlit's `AppTest` harness; CI installs the `app` extra so they run there too.

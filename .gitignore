@@ -17,3 +17,6 @@ data/
 *.dump
 *.sql.gz
 *.csv.gz
+
+# local editor and tool settings
+.claude/
