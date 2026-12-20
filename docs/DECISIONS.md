@@ -19,3 +19,14 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Cost model interface.** `CostModel.join_cost(left, right)` takes two `Plan`s; plan cost is additive (`cost(L) + cost(R) + join_cost`). A `symmetric` flag tells algorithms whether to try both join orientations; `C_out` is symmetric.
 - **ASCII output.** Plans print as `(a JOIN b)` and ASCII trees rather than the `⋈` symbol, because Windows consoles often cannot encode it.
 - **Synthetic generator.** Cardinalities are log-uniform in [10, 10^6]; each edge selectivity is log-uniform in [1 / max(c_i, c_j), 1], from a key/foreign-key join up to a cross product. A `random` topology (random spanning tree plus extra edges with probability 0.3) is added for property tests. Seeds are strings of `(topology, n, seed)` so every graph is reproducible on its own.
+
+## Milestone 3: algorithms
+
+- **Signature.** `optimize(graph, cost_model, stats=None) -> Plan`, as in the spec, plus an optional `SearchStats` that the algorithm fills in. `algos.run(name, ...)` adds wall-clock timing and returns an `OptimizeResult`.
+- **What "plans considered" means.** The number of candidate joins `(left, right)` whose cost was computed, counted once per unordered pair (brute force: number of complete trees). A second counter, `pairs_tested`, also counts rejected pairs, to show DPsize's enumeration overhead.
+- **Disconnected query graphs are rejected** with a clear error. All algorithms avoid cross products, so a disconnected graph has no valid plan.
+- **Brute force without orientation duplicates.** With a symmetric cost model each join is generated in one orientation only; otherwise the count of trees for a clique of 8 relations would be about 17 million instead of 135,135. Both orientations are enumerated for asymmetric models.
+- **Left-deep definition.** The right input of every join is a base relation. `brute_force.optimize(..., left_deep=True)` gives the left-deep ground truth for testing `dp_left_deep`.
+- **GOO criterion.** Join the adjacent pair with the smallest result cardinality; ties go to lower cost, then lower indices, so runs are deterministic.
+- **Property tests use seeded loops, not Hypothesis.** 200 seeded random graphs (n = 3..8, mixed topologies) give the same guarantee without another dependency, and failures are reproducible from the test id.
+- **Coverage gate.** CI fails if coverage of `joinviz.algos` drops below 85 percent.

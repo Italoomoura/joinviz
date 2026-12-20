@@ -2,6 +2,11 @@
 
 Join ordering visualizer and benchmark. Work in progress; see `SPEC.md` for the plan.
 
+## Status
+
+- [x] Query graph, join trees, `C_out` cost model, synthetic query generator
+- [x] Algorithms: brute force (ground truth), left-deep DP, DPsize, GOO
+
 ## Development
 
 ```bash
