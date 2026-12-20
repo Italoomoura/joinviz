@@ -2,13 +2,15 @@
 
 ``best[S]`` is the cheapest left-deep plan for the connected set ``S``. It is
 built as ``best[S - {r}] JOIN r`` for every relation ``r`` in ``S`` such that
-``S - {r}`` is connected and ``r`` has a join edge into it. Subsets are visited
-in increasing numeric order, so every proper subset is solved before ``S``.
+``S - {r}`` is connected and ``r`` has a join edge into it. Only connected
+sets are visited (enumerated with DPccp's csg enumeration), in order of
+increasing size, so every proper subset is solved before ``S``.
 """
 
 from __future__ import annotations
 
 from joinviz.algos import SearchStats, check_connected
+from joinviz.algos.dpccp import enumerate_csg
 from joinviz.cost import CostModel
 from joinviz.graph import QueryGraph, bits
 from joinviz.plans import Plan
@@ -18,8 +20,9 @@ def optimize(graph: QueryGraph, cost_model: CostModel, stats: SearchStats | None
     check_connected(graph)
     stats = stats if stats is not None else SearchStats()
     best: dict[int, Plan] = {1 << i: cost_model.leaf(i) for i in range(graph.n)}
-    for mask in range(1, graph.all_mask + 1):
-        if mask & (mask - 1) == 0 or not graph.is_connected(mask):
+    connected = sorted(enumerate_csg(graph), key=lambda m: (m.bit_count(), m))
+    for mask in connected:
+        if mask & (mask - 1) == 0:
             continue
         current: Plan | None = None
         current_cost = float("inf")

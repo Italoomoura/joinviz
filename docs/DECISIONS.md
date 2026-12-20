@@ -77,3 +77,11 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Statistics for compare-pg** come from the catalog by default (`reltuples`; join selectivity `1 / max(ndistinct)`; filter selectivity from PostgreSQL's own row estimate for a single-table query). `--stats` overrides them with a YAML file.
 - **CI** has a second job with a `postgres:17.12` service container; the test fixture loads the dataset if it is missing, and the job runs `compare-pg --time` on the example query.
 - **JOB/IMDB data is optional and never committed;** `docs/JOB.md` points to the JOB repository and its instructions.
+
+## Milestone 9: documentation
+
+- **Left-deep DP now enumerates only connected sets** (via DPccp's csg enumeration, sorted by size). The first version looped over all 2^n subsets and tested each for connectivity, which made it look 30 times slower than DPccp on chains for reasons unrelated to the algorithm. The benchmark was rerun after this change; costs did not change, only times.
+- **README numbers are copied from committed outputs**: plan quality and times from `results/bench.csv`, PostgreSQL numbers from one `compare-pg --time --repeats 5` run, with the command next to each table. Times are labelled as measured on one laptop.
+- **Screenshots, not a GIF.** Two static screenshots of the app (light theme) show the graph, comparison and plans; a GIF would add a large binary for little extra information.
+- **Live demo not deployed.** Deploying needs the repository on GitHub and the owner's Streamlit account; the README says so instead of showing a dead link.
+- **Citations** give authors, title and venue only where certain. The DPconv paper is cited by authors and venue only.
