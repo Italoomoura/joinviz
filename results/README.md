@@ -10,7 +10,7 @@ That is the default configuration: topologies chain, cycle, star and clique; n f
 
 - `bench.csv`: one row per (topology, n, seed, algorithm).
 - `figures/time_vs_n.png`: optimization time (median over seeds).
-- `figures/relative_cost_vs_n.png`: plan cost divided by the optimal cost (DPccp), for the non-exact algorithms.
+- `figures/relative_cost_vs_n.png`: plan cost divided by the optimal cost (DPccp), for GOO and the left-deep DP (A* is left out because it always equals the left-deep DP).
 - `figures/pairs_tested_vs_n.png`: pairs of sub-plans tested by DPsize and DPccp.
 
 Costs, relative costs and plan counts are deterministic and reproduce exactly. Times were measured on one laptop (Windows 11, Python 3.13, single process) and will differ on other hardware.

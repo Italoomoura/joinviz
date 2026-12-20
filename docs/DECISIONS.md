@@ -85,3 +85,10 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Screenshots, not a GIF.** Two static screenshots of the app (light theme) show the graph, comparison and plans; a GIF would add a large binary for little extra information.
 - **Live demo not deployed.** Deploying needs the repository on GitHub and the owner's Streamlit account; the README says so instead of showing a dead link.
 - **Citations** give authors, title and venue only where certain. The DPconv paper is cited by authors and venue only.
+
+## Milestone 10: stretch goals
+
+- **A* searches left-deep plans over sets of relations**, as the spec suggests ("A* over sets of relations"). Under `C_out` the cost of adding a relation depends only on the resulting set, so a set is a complete state. It is restricted to `C_out` and raises an error for other cost models instead of silently losing optimality.
+- **Heuristic:** `h(S) = card(all) + (k - 1) * L(S)`, where `L(S)` lower-bounds every intermediate result that contains S. It is proven admissible and consistent in `docs/ASTAR.md`, and both properties are also checked numerically against the exact cost-to-go on 30 random graphs.
+- **A* is in the benchmark but not in the plan-quality figure**, because it returns the left-deep DP's plan by construction (checked on all 1,100 benchmark rows).
+- **DPconv was not attempted.** The paper was not read in full, and the spec asks for an honest note rather than a half-correct implementation; `docs/DPCONV.md` says what was done and what an implementation would need.

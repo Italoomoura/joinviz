@@ -2,7 +2,7 @@
 
 **Live demo:** _not deployed yet_ (deploy `app/streamlit_app.py` on Streamlit Community Cloud and put the link here).
 
-joinviz takes a SQL query with several inner joins, turns it into a query graph, and finds join orders with five algorithms: exhaustive search, left-deep dynamic programming, DPsize, DPccp and the greedy GOO heuristic. It draws the graph and every join tree, compares their cost under one explicit cost model, benchmarks the algorithms on synthetic query shapes, and compares the result with the order PostgreSQL chooses, optionally timing each order on a real database. Every number in this README comes from a command in this repository that you can rerun.
+joinviz takes a SQL query with several inner joins, turns it into a query graph, and finds join orders with six algorithms: exhaustive search, left-deep dynamic programming, DPsize, DPccp, the greedy GOO heuristic and an A* search. It draws the graph and every join tree, compares their cost under one explicit cost model, benchmarks the algorithms on synthetic query shapes, and compares the result with the order PostgreSQL chooses, optionally timing each order on a real database. Every number in this README comes from a command in this repository that you can rerun.
 
 ![The app: query graph and comparison of algorithms](docs/img/app_graph.jpg)
 
@@ -63,6 +63,7 @@ All algorithms share one interface, `optimize(graph, cost_model) -> Plan`, and n
 | `dpsize` | bushy | optimal; enumerates plans by size | described and analyzed in Moerkotte and Neumann (below) |
 | `dpccp` | bushy | optimal; enumerates only csg-cmp-pairs | G. Moerkotte and T. Neumann, "Analysis of Two Existing and One New Dynamic Programming Algorithm for the Generation of Optimal Bushy Join Trees without Cross Products", VLDB 2006 |
 | `goo` | bushy | none (greedy) | L. Fegaras, "A New Heuristic for Optimizing Large Queries", DEXA 1998 |
+| `astar` | left-deep | optimal among left-deep trees under `C_out`; consistent heuristic, proof in [docs/ASTAR.md](docs/ASTAR.md) | — |
 
 Related work used for context: V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper and T. Neumann, "How Good Are Query Optimizers, Really?", PVLDB 2015, which introduced the Join Order Benchmark. DPconv (Stoian and Kipf, SIGMOD 2024) is a stretch goal that is not implemented; see [docs/DPCONV.md](docs/DPCONV.md).
 
@@ -89,14 +90,14 @@ Over all sizes, GOO found the optimal plan in 33% of chain graphs and 39% of cyc
 
 **Optimization time** (median, milliseconds) and **pairs of sub-plans tested** at the largest n:
 
-| Topology (n) | DPccp | DPsize | left-deep DP | GOO | pairs tested DPccp / DPsize |
-|---|---|---|---|---|---|
-| chain (16) | 3.7 | 4.5 | 1.6 | 0.8 | 680 / 7,260 |
-| cycle (16) | 9.4 | 11.5 | 3.9 | 0.9 | 1,800 / 15,296 |
-| star (14) | 236 | 2,236 | 156 | 0.9 | 53,248 / 14,281,579 |
-| clique (12) | 748 | 1,264 | 75 | 1.0 | 261,625 / 4,864,993 |
+| Topology (n) | DPccp | DPsize | left-deep DP | A* (left-deep) | GOO | pairs tested DPccp / DPsize |
+|---|---|---|---|---|---|---|
+| chain (16) | 3.7 | 4.4 | 1.5 | 1.3 | 0.8 | 680 / 7,260 |
+| cycle (16) | 8.4 | 10.5 | 3.6 | 2.0 | 0.8 | 1,800 / 15,296 |
+| star (14) | 257 | 2,516 | 163 | 2.0 | 0.8 | 53,248 / 14,281,579 |
+| clique (12) | 723 | 1,152 | 70 | 2.6 | 0.9 | 261,625 / 4,864,993 |
 
-DPsize costs exactly the same csg-cmp-pairs as DPccp but tests many more candidate pairs; the gap is largest on stars (268 times as many pairs at n = 14), as the DPccp paper predicts.
+DPsize costs exactly the same csg-cmp-pairs as DPccp but tests many more candidate pairs; the gap is largest on stars (268 times as many pairs at n = 14), as the DPccp paper predicts. A* returns exactly the left-deep DP's plan on all 1,100 benchmark graphs while costing far fewer candidate joins (117 instead of 53,261 on 14-relation stars), because its lower bound prunes most of the search space. How much it prunes depends on the data: on stars its median time is 2.0 ms at n = 14 but 25 ms at n = 12 (see the time figure), so the gain is not monotone in n.
 
 ![Optimization time vs n](results/figures/time_vs_n.png)
 ![Relative cost vs n](results/figures/relative_cost_vs_n.png)
@@ -125,12 +126,12 @@ All forced orders kept the requested tree shape. On this small dataset every ord
 
 ```
 joinviz/            graph.py, parser.py, cost.py, plans.py, synth.py, bench.py, pg.py, viz.py, cli.py
-joinviz/algos/      brute_force.py, dp_left_deep.py, dpsize.py, dpccp.py, goo.py
+joinviz/algos/      brute_force.py, dp_left_deep.py, dpsize.py, dpccp.py, goo.py, astar.py
 app/                streamlit_app.py
 examples/           example queries with statistics
 results/            committed benchmark CSV and figures
 docker/, docker-compose.yml   PostgreSQL with the synthetic dataset
-docs/               DECISIONS.md, ALGORITHMS.md, JOB.md, DPCONV.md
+docs/               DECISIONS.md, ALGORITHMS.md, ASTAR.md, DPCONV.md, JOB.md
 tests/              pytest suite (PostgreSQL tests run when JOINVIZ_PG_DSN is set)
 ```
 

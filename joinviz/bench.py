@@ -268,7 +268,7 @@ def plot_results(rows: list[Row], out_dir: Path) -> list[Path]:
     fig, axes = grid("Plan cost relative to the optimum (line: mean over seeds, band: min to max)")
     for ax, topology in zip(axes, topologies, strict=False):
         for algo in _ordered(a for (t, a) in agg if t == topology):
-            if algo in algos.EXACT:
+            if algo in algos.EXACT or algo == "astar":  # astar equals dp_left_deep
                 continue
             by_n = agg[(topology, algo)]
             ns = sorted(by_n)

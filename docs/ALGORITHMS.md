@@ -77,4 +77,5 @@ Start with one plan per relation. Repeatedly join the two adjacent plans whose j
 
 ## Stretch goals
 
-- `astar` and `dpconv` are tracked in milestone 10; see `docs/DPCONV.md` and `docs/ASTAR.md` once they exist.
+- `astar`: A* over sets of relations, returning the optimal left-deep plan under `C_out` with a consistent lower-bound heuristic. Search space, heuristic, proofs and tests: [ASTAR.md](ASTAR.md).
+- `dpconv`: not implemented; the reasons and what an implementation would need are in [DPCONV.md](DPCONV.md).

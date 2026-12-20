@@ -178,7 +178,7 @@ def bench_time_chart(frame: pd.DataFrame) -> alt.Chart:
 
 
 def bench_cost_chart(frame: pd.DataFrame) -> alt.Chart:
-    data = frame[~frame["algorithm"].isin(list(algos.EXACT))]
+    data = frame[~frame["algorithm"].isin([*algos.EXACT, "astar"])]
     names = sorted(data["algorithm"].unique())
     base = alt.Chart(data).encode(
         x=alt.X("n:Q", title="relations (n)", axis=alt.Axis(tickMinStep=1)),
