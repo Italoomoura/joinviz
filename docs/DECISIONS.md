@@ -36,3 +36,12 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Subset order.** Subsets of a neighborhood are enumerated in increasing numeric order, as in the paper; a test checks that every pair arrives only after both of its parts have been solved.
 - **Pair-count formulas all hold.** For chain, star and clique graphs, the number of csg-cmp-pairs DPccp enumerates equals the closed forms in the spec and an independent brute-force count (every split of every subset) for n = 2..8, and the closed forms for n = 10 and 12. No discrepancy had to be recorded.
 - **Counting unit.** Pairs are unordered, matching the closed forms. With `C_out`, DPsize costs exactly the same pairs; the difference between them shows up in `pairs_tested`.
+
+## Milestone 5: SQL parser and CLI
+
+- **Relations are identified by alias.** The same table can appear twice under different aliases; statistics are looked up by alias first, then by table name.
+- **The select list is ignored for optimization** but kept as text for the PostgreSQL rewrite, so JOB-style `SELECT MIN(...)` queries parse. `GROUP BY`, `HAVING`, `WITH`, subqueries, window functions, outer joins and `USING` are rejected with a clear message.
+- **Predicates over two relations must be `col = col`.** Anything else that spans relations (`a.x < b.y`, an `OR` across tables) is rejected rather than guessed.
+- **Stats YAML layout:** `cardinalities` (by alias or table), `filters` (combined selectivity per alias), `joins` (list of `[alias, alias, selectivity]`), plus `default_cardinality` (1000) and `default_filter_selectivity` (0.1 per filter conjunct).
+- **Default join selectivity is `1 / min(card_left, card_right)`.** It models a key/foreign-key join where the smaller table holds the key, the common case (dimensions, lookup tables). The first draft used `1 / max(...)`, which made `movie_info JOIN info_type` return about one row instead of about 131,000 and the example plans meaningless. Real statistics should be given in the stats file or read from PostgreSQL.
+- **CLI input** is either a `.sql` file (plus `--stats`) or a query graph `.yaml`. Without `--algo`, all algorithms run except brute force above 9 relations. Output formats: text (table and ASCII trees), JSON and DOT. "vs best" is relative to the optimum when an exact algorithm ran.

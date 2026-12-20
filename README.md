@@ -7,6 +7,15 @@ Join ordering visualizer and benchmark. Work in progress; see `SPEC.md` for the 
 - [x] Query graph, join trees, `C_out` cost model, synthetic query generator
 - [x] Algorithms: brute force (ground truth), left-deep DP, DPsize, GOO
 - [x] DPccp (csg-cmp-pair enumeration) with pair-count tests
+- [x] SQL parser and CLI
+
+## Quick start
+
+```bash
+pip install -e .
+joinviz optimize examples/chain.sql --stats examples/chain.yaml
+joinviz optimize examples/movies.sql --stats examples/movies.yaml --format json
+```
 
 ## Development
 

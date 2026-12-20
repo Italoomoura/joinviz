@@ -98,3 +98,18 @@ def best_join(cost_model: CostModel, left: Plan, right: Plan) -> tuple[float, Pl
         return c1, left, right
     c2 = cost_model.total_cost(right, left)
     return (c1, left, right) if c1 <= c2 else (c2, right, left)
+
+
+def default_algorithms(graph: QueryGraph) -> list[str]:
+    """All available algorithms that are practical for this graph size."""
+    return [a for a in available() if graph.n <= MAX_RELATIONS.get(a, 10**9)]
+
+
+def run_many(names: list[str], graph: QueryGraph, cost_model: CostModel) -> list[OptimizeResult]:
+    return [run(name, graph, cost_model) for name in names]
+
+
+def reference_cost(results: list[OptimizeResult]) -> float:
+    """Cost of the best plan found; the optimum if an exact algorithm was run."""
+    exact = [r.plan.cost for r in results if r.algorithm in EXACT]
+    return min(exact) if exact else min(r.plan.cost for r in results)

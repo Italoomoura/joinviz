@@ -1,0 +1,11 @@
+# Illustrative statistics for examples/sales_star.sql (not measured).
+cardinalities:
+  sales: 50000000
+  customer: 200000
+  product: 30000
+  store: 500
+  date_dim: 3650
+filters:
+  c: 0.05
+  p: 0.02
+  d: 0.1

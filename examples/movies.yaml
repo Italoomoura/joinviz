@@ -1,0 +1,18 @@
+# Illustrative statistics for examples/movies.sql.
+# Cardinalities are rounded to the order of magnitude of the IMDB tables used
+# by the Join Order Benchmark; they are inputs for the demo, not measurements.
+cardinalities:
+  title: 2500000
+  movie_companies: 2600000
+  company_name: 235000
+  movie_keyword: 4500000
+  keyword: 134000
+  movie_info: 14800000
+  info_type: 113
+filters:
+  cn: 0.35      # country_code = '[us]'
+  k: 0.00001    # one keyword
+  it: 0.009     # one info type
+  t: 0.3        # production_year >= 2005
+# Join selectivities not listed default to 1 / min(card_left, card_right),
+# a key/foreign-key join where the smaller table holds the key.
