@@ -9,3 +9,13 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **Exact pins (`==`).** The spec asks for pinned versions; exact pins make benchmark figures and CI reproducible. Versions are the latest available when the project was started.
 - **CI matrix: Python 3.11 and 3.13**, the oldest supported and the newest tested locally. CI runs `ruff check`, `ruff format --check` and `pytest`.
 - **License holder "joinviz authors".** Neutral placeholder; replace with your name if preferred.
+
+## Milestone 2: core model
+
+- **Relation sets are integer bitmasks.** Bit `i` stands for relation `i`. This is the representation used in the DPccp paper and makes subset enumeration short and fast in pure Python.
+- **Filters are stored per relation as a selectivity.** The effective input size is `cardinality * selectivity`; the SQL text of filters is kept for the PostgreSQL rewrite.
+- **Parallel edges are merged.** Several predicates between the same two relations become one edge whose selectivity is the product (independence assumption) and which keeps all predicate texts.
+- **`C_out` includes the final result.** Every plan over the same relations has the same final result, so this adds a constant and never changes the best plan. Base relations cost 0.
+- **Cost model interface.** `CostModel.join_cost(left, right)` takes two `Plan`s; plan cost is additive (`cost(L) + cost(R) + join_cost`). A `symmetric` flag tells algorithms whether to try both join orientations; `C_out` is symmetric.
+- **ASCII output.** Plans print as `(a JOIN b)` and ASCII trees rather than the `⋈` symbol, because Windows consoles often cannot encode it.
+- **Synthetic generator.** Cardinalities are log-uniform in [10, 10^6]; each edge selectivity is log-uniform in [1 / max(c_i, c_j), 1], from a key/foreign-key join up to a cross product. A `random` topology (random spanning tree plus extra edges with probability 0.3) is added for property tests. Seeds are strings of `(topology, n, seed)` so every graph is reproducible on its own.
