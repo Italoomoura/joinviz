@@ -30,3 +30,9 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **GOO criterion.** Join the adjacent pair with the smallest result cardinality; ties go to lower cost, then lower indices, so runs are deterministic.
 - **Property tests use seeded loops, not Hypothesis.** 200 seeded random graphs (n = 3..8, mixed topologies) give the same guarantee without another dependency, and failures are reproducible from the test id.
 - **Coverage gate.** CI fails if coverage of `joinviz.algos` drops below 85 percent.
+
+## Milestone 4: DPccp
+
+- **Subset order.** Subsets of a neighborhood are enumerated in increasing numeric order, as in the paper; a test checks that every pair arrives only after both of its parts have been solved.
+- **Pair-count formulas all hold.** For chain, star and clique graphs, the number of csg-cmp-pairs DPccp enumerates equals the closed forms in the spec and an independent brute-force count (every split of every subset) for n = 2..8, and the closed forms for n = 10 and 12. No discrepancy had to be recorded.
+- **Counting unit.** Pairs are unordered, matching the closed forms. With `C_out`, DPsize costs exactly the same pairs; the difference between them shows up in `pairs_tested`.
