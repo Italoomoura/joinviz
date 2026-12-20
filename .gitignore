@@ -13,7 +13,7 @@ htmlcov/
 .env
 *.env
 # local data: never commit datasets or dumps
-data/
+/data/
 *.dump
 *.sql.gz
 *.csv.gz
