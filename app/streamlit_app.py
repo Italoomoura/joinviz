@@ -24,6 +24,7 @@ EXAMPLES = {
     "Chain of 5 tables": "chain",
     "Movies (IMDB-style, 7 tables)": "movies",
     "Sales star schema (5 tables)": "sales_star",
+    "Synthetic 6-table cycle (Docker dataset)": "synthetic",
 }
 
 HOW_TO_READ = """

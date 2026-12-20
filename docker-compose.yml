@@ -1,0 +1,19 @@
+# Local PostgreSQL with the synthetic demo dataset (docker/initdb/01_dataset.sql).
+# The credentials below are for this throwaway local container only.
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: joinviz
+      POSTGRES_PASSWORD: joinviz
+      POSTGRES_DB: joinviz
+    ports:
+      - "127.0.0.1:${JOINVIZ_PG_PORT:-55432}:5432"
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1: the temporary server that runs the init scripts listens on the socket only
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U joinviz -d joinviz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

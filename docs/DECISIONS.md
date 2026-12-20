@@ -63,3 +63,17 @@ A running log of choices not fixed by `SPEC.md`. Each entry: what was decided an
 - **PostgreSQL in the app is opt-in** through the `JOINVIZ_PG_DSN` environment variable, so the public demo never needs a database.
 - **Deployment:** `requirements.txt` installs the package with the `app` extra, as Streamlit Community Cloud expects. Deploying needs the repository on GitHub and the owner's Streamlit account, so the link in the README is a placeholder until that is done.
 - **App tests** use Streamlit's `AppTest` harness; CI installs the `app` extra so they run there too.
+
+## Milestone 8: PostgreSQL integration
+
+- **Dataset from the generator.** `joinviz pg-dataset` writes `docker/initdb/01_dataset.sql` from a fixed synthetic graph (6-relation cycle, seed 1, 1,000 to 300,000 rows per table; about 440,000 rows in total). It was chosen because GOO's plan costs about 1.5 times the optimum on it under `C_out`, so orders differ visibly. A test checks the committed file still equals the generator output.
+- **How selectivities become data.** Join column `r<i>.c<j>` is uniform over `D = round(1 / selectivity)` values, filled with `random()` after `setseed(0.42)`; two independent uniform columns join with selectivity `1/D`. Join columns are indexed so nested loops are possible.
+- **Estimated selectivities differ from the model, on purpose kept.** With `D` larger than a table's row count, a column cannot show all `D` values, `n_distinct` is smaller than `D`, and `1 / max(ndistinct)` overestimates the true selectivity (for `r1`–`r2`: 7.7e-6 estimated vs 4.4e-6 true). This is real estimation error of the kind JOB studies; the test only checks the guaranteed direction and a factor of 3.
+- **Image and port.** `postgres:17.12` (pinned). The host port is `127.0.0.1:55432` by default (`JOINVIZ_PG_PORT` overrides it), because 5432 and 5433 are commonly taken by other local databases. The healthcheck uses `-h 127.0.0.1` so it only passes after the init scripts finished (the temporary init server listens on the socket only).
+- **Credentials** `joinviz/joinviz` are for the throwaway local container only and are not secrets.
+- **Extracting PostgreSQL's order.** Hash, merge and nested-loop joins become tree nodes (outer, inner); scans with an alias are leaves; every other node (Hash, Sort, Gather, Aggregate, Memoize, ...) is looked through; InitPlans and SubPlans are ignored.
+- **Forcing an order.** Parenthesized explicit `JOIN ... ON` syntax plus `SET join_collapse_limit = 1`. PostgreSQL keeps the tree shape but may still swap the two inputs of a join (for example the hash build side), so only the shape is forced. `compare-pg --time` checks with `EXPLAIN` that each forced query kept its shape and prints "shape kept".
+- **Timing mode.** One warm-up run, then `--repeats` runs (default 3) with `statement_timeout`; the median wall-clock time in Python is reported. If the warm-up times out the order is reported as a timeout without waiting again.
+- **Statistics for compare-pg** come from the catalog by default (`reltuples`; join selectivity `1 / max(ndistinct)`; filter selectivity from PostgreSQL's own row estimate for a single-table query). `--stats` overrides them with a YAML file.
+- **CI** has a second job with a `postgres:17.12` service container; the test fixture loads the dataset if it is missing, and the job runs `compare-pg --time` on the example query.
+- **JOB/IMDB data is optional and never committed;** `docs/JOB.md` points to the JOB repository and its instructions.

@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return int(args.func(args))
-    except (UnsupportedQueryError, ValueError, FileNotFoundError) as e:
+    except (UnsupportedQueryError, ValueError, FileNotFoundError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 

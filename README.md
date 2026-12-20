@@ -9,6 +9,7 @@ Join ordering visualizer and benchmark. Work in progress; see `SPEC.md` for the 
 - [x] DPccp (csg-cmp-pair enumeration) with pair-count tests
 - [x] SQL parser and CLI
 - [x] Benchmark runner: `joinviz bench` writes `results/bench.csv` and `results/figures/`
+- [x] PostgreSQL comparison: `docker compose up -d` then `joinviz compare-pg examples/synthetic.sql --time`
 - [x] Streamlit app: `streamlit run app/streamlit_app.py` (needs `pip install -e ".[app]"`)
 
 ## Quick start
