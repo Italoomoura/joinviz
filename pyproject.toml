@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "joinviz"
+version = "0.1.0"
+description = "Join ordering visualizer and benchmark: query graphs, DP and greedy join enumeration, PostgreSQL comparison."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "sqlglot==30.41.0",
+    "PyYAML==6.0.5",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+app = ["streamlit==1.68.0"]
+pg = ["psycopg[binary]==3.3.10"]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+]
+
+[project.scripts]
+joinviz = "joinviz.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["joinviz*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

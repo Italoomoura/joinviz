@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.env
+*.env
+# local data: never commit datasets or dumps
+data/
+*.dump
+*.sql.gz
+*.csv.gz
