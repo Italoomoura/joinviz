@@ -5,11 +5,16 @@ Model (documented in docs/DECISIONS.md):
 - Relations are named ``r0 .. r{n-1}``.
 - Base cardinalities are log-uniform in ``[min_card, max_card]`` and rounded to
   integers (default 10 to 1,000,000 rows).
-- Each join edge between relations with cardinalities ``ci`` and ``cj`` gets a
-  selectivity that is log-uniform in ``[1 / max(ci, cj), 1]``. The lower end is
-  a key/foreign-key join (result no larger than the larger input), the upper
-  end a cross product, so the generator produces both shrinking and expanding
-  joins.
+- The edges are split into a spanning tree (the first edges, in list order,
+  that connect two components) and the remaining edges, which close cycles.
+- A spanning-tree edge between relations with cardinalities ``ci <= cj`` gets
+  a selectivity log-uniform in ``[1 / cj, 1 / ci]``, so the join of the two
+  base relations has between ``ci`` and ``cj`` rows: from a filtering join up
+  to a key/foreign-key join where the smaller side holds the key.
+- A cycle-closing edge gets a selectivity log-uniform in ``[0.5, 1]``: it
+  behaves like an additional, mostly redundant predicate. Without this rule a
+  clique of 12 relations multiplies 66 small selectivities and its final
+  result has far less than one row, so one join dominates every plan's cost.
 """
 
 from __future__ import annotations
@@ -75,9 +80,22 @@ def generate(
 def _edges(
     pairs: Iterable[tuple[int, int]], cards: list[float], rng: random.Random
 ) -> list[JoinEdge]:
+    parent = list(range(len(cards)))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
     edges = []
     for i, j in pairs:
-        lo = 1.0 / max(cards[i], cards[j], 1.0)
-        sel = 1.0 if lo >= 1.0 else _log_uniform(rng, lo, 1.0)
-        edges.append(JoinEdge(i, j, sel, (f"r{i}.c{j} = r{j}.c{i}",)))
+        ri, rj = find(i), find(j)
+        if ri != rj:  # spanning-tree edge
+            parent[ri] = rj
+            lo_card, hi_card = sorted((max(cards[i], 1.0), max(cards[j], 1.0)))
+            sel = _log_uniform(rng, 1.0 / hi_card, 1.0 / lo_card)
+        else:  # closes a cycle
+            sel = _log_uniform(rng, 0.5, 1.0)
+        edges.append(JoinEdge(i, j, min(sel, 1.0), (f"r{i}.c{j} = r{j}.c{i}",)))
     return edges
